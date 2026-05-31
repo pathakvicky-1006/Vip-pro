@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>VIP Pro FF — Tips & Tricks</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0e1a;--card:#111827;--border:#1e293b;
+  --gold:#f5a623;--gold2:#ffcc44;--red:#e63946;
+  --blue:#00d4ff;--green:#00ff88;--text:#e2e8f0;--muted:#64748b;
+}
+html{scroll-behavior:smooth;}
+body{font-family:'Exo 2',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(245,166,35,0.07) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(0,212,255,0.05) 0%,transparent 50%);pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;}
+
+header{text-align:center;padding:50px 20px 30px;border-bottom:1px solid var(--border);}
+.logo-tag{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,#f5a623,#ffcc44);color:#000;font-weight:800;font-size:13px;letter-spacing:3px;text-transform:uppercase;padding:6px 20px;border-radius:30px;margin-bottom:20px;}
+.logo-tag span{font-size:18px;}
+h1{font-family:'Rajdhani',sans-serif;font-size:clamp(40px,8vw,80px);font-weight:700;background:linear-gradient(135deg,#f5a623,#ffcc44,#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:12px;}
+.sub{font-size:15px;color:var(--muted);letter-spacing:1px;}
+
+.steps-bar{display:flex;justify-content:center;gap:0;padding:30px 20px 0;flex-wrap:wrap;}
+.step-dot{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;}
+.step-dot:not(:last-child)::after{content:'';position:absolute;top:18px;left:calc(50% + 18px);width:calc(100% - 4px);height:2px;background:var(--border);z-index:0;min-width:30px;}
+.step-dot.done:not(:last-child)::after{background:var(--gold);}
+.dot-circle{width:36px;height:36px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--muted);background:var(--card);position:relative;z-index:1;transition:all 0.3s;}
+.step-dot.done .dot-circle{border-color:var(--gold);color:var(--gold);background:rgba(245,166,35,0.1);}
+.step-dot.active .dot-circle{border-color:var(--gold2);color:#000;background:var(--gold2);box-shadow:0 0 20px rgba(255,204,68,0.5);}
+.dot-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;white-space:nowrap;}
+.step-dot.done .dot-label,.step-dot.active .dot-label{color:var(--gold);}
+
+main{max-width:760px;margin:0 auto;padding:40px 20px 80px;}
+.section{display:none;}
+.section.active{display:block;}
+
+.task-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 32px;margin-bottom:20px;text-align:center;position:relative;overflow:hidden;}
+.task-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.task-num{display:inline-block;background:rgba(245,166,35,0.15);color:var(--gold);font-size:11px;letter-spacing:3px;text-transform:uppercase;padding:4px 16px;border-radius:20px;margin-bottom:16px;font-weight:600;}
+.task-title{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:#fff;margin-bottom:8px;}
+.task-desc{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.7;}
+
+.all-tasks{display:flex;flex-direction:column;gap:12px;margin-bottom:28px;}
+.mini-task{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 18px;}
+.mini-check{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all 0.3s;}
+.mini-check.done{border-color:var(--green);background:rgba(0,255,136,0.1);color:var(--green);}
+.mini-check.pending{color:var(--muted);}
+.mini-label{font-size:14px;color:var(--text);flex:1;}
+.mini-label.done-text{text-decoration:line-through;color:var(--muted);}
+.mini-action{font-size:12px;padding:6px 14px;border-radius:8px;background:rgba(245,166,35,0.1);color:var(--gold);border:1px solid rgba(245,166,35,0.2);cursor:pointer;text-decoration:none;font-family:'Exo 2',sans-serif;font-weight:600;white-space:nowrap;transition:all 0.2s;}
+.mini-action:hover{background:rgba(245,166,35,0.2);}
+.mini-action.done-act{background:rgba(0,255,136,0.05);color:var(--green);border-color:rgba(0,255,136,0.2);pointer-events:none;}
+
+.counter-bar{background:var(--border);border-radius:4px;height:6px;margin-top:8px;overflow:hidden;}
+.counter-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px;transition:width 0.4s;}
+.counter-text{font-size:13px;color:var(--muted);text-align:center;margin-top:8px;}
+
+.unlock-btn{width:100%;padding:16px;background:linear-gradient(135deg,#f5a623,#ffcc44);color:#000;font-weight:800;font-size:16px;border:none;border-radius:14px;cursor:pointer;font-family:'Rajdhani',sans-serif;letter-spacing:2px;transition:transform 0.2s,box-shadow 0.2s;margin-top:20px;}
+.unlock-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(245,166,35,0.4);}
+.unlock-btn:disabled{background:#1e293b;color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none;}
+
+.tips-header{text-align:center;margin-bottom:32px;}
+.tips-header h2{font-family:'Rajdhani',sans-serif;font-size:36px;font-weight:700;color:var(--gold);margin-bottom:8px;}
+.tips-header p{font-size:14px;color:var(--muted);}
+
+.tips-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px;}
+@media(max-width:560px){.tips-grid{grid-template-columns:1fr;}}
+
+.tip-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:22px 20px;position:relative;overflow:hidden;transition:transform 0.2s,border-color 0.2s;}
+.tip-card:hover{transform:translateY(-4px);border-color:rgba(245,166,35,0.3);}
+.tip-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.tip-card.gun::before{background:var(--red);}
+.tip-card.health::before{background:var(--green);}
+.tip-card.zone::before{background:var(--blue);}
+.tip-card.loot::before{background:var(--gold);}
+.tip-card.squad::before{background:#a855f7;}
+.tip-card.sniper::before{background:#f97316;}
+.tip-icon{font-size:28px;margin-bottom:10px;}
+.tip-cat{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:600;margin-bottom:8px;}
+.tip-card.gun .tip-cat{color:var(--red);}
+.tip-card.health .tip-cat{color:var(--green);}
+.tip-card.zone .tip-cat{color:var(--blue);}
+.tip-card.loot .tip-cat{color:var(--gold);}
+.tip-card.squad .tip-cat{color:#a855f7;}
+.tip-card.sniper .tip-cat{color:#f97316;}
+.tip-card h3{font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;}
+.tip-card p{font-size:13px;color:var(--muted);line-height:1.7;}
+.tip-alert{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 10px;border-radius:6px;margin-top:10px;}
+.tip-card.gun .tip-alert{background:rgba(230,57,70,0.1);color:var(--red);}
+.tip-card.health .tip-alert{background:rgba(0,255,136,0.1);color:var(--green);}
+.tip-card.zone .tip-alert{background:rgba(0,212,255,0.1);color:var(--blue);}
+.tip-card.loot .tip-alert{background:rgba(245,166,35,0.1);color:var(--gold);}
+.tip-card.squad .tip-alert{background:rgba(168,85,247,0.1);color:#a855f7;}
+.tip-card.sniper .tip-alert{background:rgba(249,115,22,0.1);color:#f97316;}
+
+.download-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 28px;text-align:center;position:relative;overflow:hidden;}
+.download-box::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(245,166,35,0.08),transparent 70%);pointer-events:none;}
+.download-box h2{font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;color:var(--gold);margin-bottom:8px;}
+.download-box p{font-size:14px;color:var(--muted);margin-bottom:28px;line-height:1.7;}
+.download-btn{display:inline-flex;align-items:center;gap:12px;background:linear-gradient(135deg,#f5a623,#ffcc44);color:#000;font-weight:800;font-size:17px;padding:16px 44px;border-radius:14px;text-decoration:none;letter-spacing:1px;font-family:'Rajdhani',sans-serif;transition:transform 0.2s,box-shadow 0.2s;margin-bottom:24px;}
+.download-btn:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(245,166,35,0.4);}
+
+.warning-box{background:rgba(230,57,70,0.08);border:1px solid rgba(230,57,70,0.3);border-left:4px solid var(--red);border-radius:12px;padding:18px 20px;margin-top:20px;text-align:left;}
+.warning-title{display:flex;align-items:center;gap:8px;font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;color:var(--red);margin-bottom:12px;}
+.warning-title span{font-size:24px;}
+.warning-box ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.warning-box li{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#fca5a5;line-height:1.6;}
+.warning-box li::before{content:'▶';color:var(--red);font-size:10px;margin-top:3px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo-tag"><span>🎮</span> VIP PRO FF</div>
+  <h1>FREE FIRE<br>VIP TIPS</h1>
+  <p class="sub">5 tasks complete karo — Exclusive FF Tips unlock karo!</p>
+</header>
+
+<div class="steps-bar">
+  <div class="step-dot active" id="sdot-0"><div class="dot-circle">1</div><div class="dot-label">Task 1</div></div>
+  <div class="step-dot" id="sdot-1"><div class="dot-circle">2</div><div class="dot-label">Task 2</div></div>
+  <div class="step-dot" id="sdot-2"><div class="dot-circle">3</div><div class="dot-label">Task 3</div></div>
+  <div class="step-dot" id="sdot-3"><div class="dot-circle">4</div><div class="dot-label">Task 4</div></div>
+  <div class="step-dot" id="sdot-4"><div class="dot-circle">5</div><div class="dot-label">Task 5</div></div>
+  <div class="step-dot" id="sdot-5"><div class="dot-circle">🏆</div><div class="dot-label">Unlock</div></div>
+</div>
+
+<main>
+
+<!-- TASKS -->
+<div class="section active" id="sec-tasks">
+  <div class="task-card">
+    <div class="task-num">Complete All 5 Tasks</div>
+    <div class="task-title">VIP FF Tips Unlock Karo 🏆</div>
+    <div class="task-desc">Har task ka ad poora dekho — tab "Done ✓" green ho jaayega. Saare 5 complete hone ke baad tips unlock hoga!</div>
+
+    <div class="all-tasks">
+      <div class="mini-task"><div class="mini-check pending" id="mc0">1</div><div class="mini-label" id="ml0">Task 1 — Ad dekho</div><a href="https://omg10.com/4/11081748" target="_blank" class="mini-action" id="ma0" onclick="openAd(0)">Ad Dekho →</a></div>
+      <div class="mini-task"><div class="mini-check pending" id="mc1">2</div><div class="mini-label" id="ml1">Task 2 — Ad dekho</div><a href="https://omg10.com/4/11081753" target="_blank" class="mini-action" id="ma1" onclick="openAd(1)">Ad Dekho →</a></div>
+      <div class="mini-task"><div class="mini-check pending" id="mc2">3</div><div class="mini-label" id="ml2">Task 3 — Ad dekho</div><a href="https://omg10.com/4/11081754" target="_blank" class="mini-action" id="ma2" onclick="openAd(2)">Ad Dekho →</a></div>
+      <div class="mini-task"><div class="mini-check pending" id="mc3">4</div><div class="mini-label" id="ml3">Task 4 — Ad dekho</div><a href="https://omg10.com/4/11081756" target="_blank" class="mini-action" id="ma3" onclick="openAd(3)">Ad Dekho →</a></div>
+      <div class="mini-task"><div class="mini-check pending" id="mc4">5</div><div class="mini-label" id="ml4">Task 5 — Ad dekho</div><a href="https://omg10.com/4/11081757" target="_blank" class="mini-action" id="ma4" onclick="openAd(4)">Ad Dekho →</a></div>
+    </div>
+
+    <div class="counter-bar"><div class="counter-fill" id="cFill" style="width:0%"></div></div>
+    <div class="counter-text" id="cText">0 / 5 tasks complete</div>
+    <button class="unlock-btn" id="unlockBtn" disabled onclick="unlockTips()">🔒 Pehle Saare Tasks Complete Karo</button>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="section" id="sec-tips">
+  <div class="tips-header">
+    <h2>🏆 VIP Tips Unlocked!</h2>
+    <p>Pro players ke exclusive secrets — Booyah guaranteed!</p>
+  </div>
+
+  <div class="tips-grid">
+    <div class="tip-card gun">
+      <div class="tip-icon">🔫</div>
+      <div class="tip-cat">Gun Tip</div>
+      <h3>Reload Karo!</h3>
+      <p>Jab magazine mein sirf 5-8 bullets bachein, turant safe jagah pe reload kar lo. Fight ke beech reload = instant death.</p>
+      <div class="tip-alert">⚠️ 10 bullets se neeche = Reload zone</div>
+    </div>
+    <div class="tip-card health">
+      <div class="tip-icon">💊</div>
+      <div class="tip-cat">Health Tip</div>
+      <h3>Medkit Lagao!</h3>
+      <p>HP 50 se neeche aaye toh medkit ya bandage lagao. Kabhi bhi low HP ke saath fight mat karo — pehle heal karo.</p>
+      <div class="tip-alert">✅ HP &lt; 50 = Medkit abhi lagao</div>
+    </div>
+    <div class="tip-card zone">
+      <div class="tip-icon">🔵</div>
+      <div class="tip-cat">Zone Tip</div>
+      <h3>Zone Track Karo!</h3>
+      <p>Har 2 minute mein map check karo. Zone close hone se pehle move karo — zone damage mein marna = free kill enemy ko.</p>
+      <div class="tip-alert">🔵 Always move early from zone</div>
+    </div>
+    <div class="tip-card loot">
+      <div class="tip-icon">📦</div>
+      <div class="tip-cat">Loot Tip</div>
+      <h3>Smart Loot!</h3>
+      <p>Priority order: Gun pehle, phir ammo, phir medkit. Extra random items mat uthao — important cheezein miss hoti hain.</p>
+      <div class="tip-alert">🏆 Gun &gt; Ammo &gt; Medkit</div>
+    </div>
+    <div class="tip-card squad">
+      <div class="tip-icon">👥</div>
+      <div class="tip-cat">Squad Tip</div>
+      <h3>Sath Raho!</h3>
+      <p>Squad se kabhi alag mat ho. Knocked down hoge toh squad hi revive karega. Lone wolf sirf pros ke liye hota hai.</p>
+      <div class="tip-alert">💜 Sath raho = Booyah milega</div>
+    </div>
+    <div class="tip-card sniper">
+      <div class="tip-icon">🎯</div>
+      <div class="tip-cat">Aim Tip</div>
+      <h3>Crouch Karo!</h3>
+      <p>Scope ya snipe karte waqt crouch position mein raho. Accuracy 30% improve hoti hai aur hitbox chhota ho jaata hai.</p>
+      <div class="tip-alert">🎯 Crouch = Better accuracy always</div>
+    </div>
+  </div>
+
+  <!-- DOWNLOAD -->
+  <div class="download-box">
+    <h2>📱 Free Fire Download Karo</h2>
+    <p>Official Free Fire app download karo apne platform ke hisaab se. Sirf official stores se download karo — safe aur secure!</p>
+
+    <a href="https://play.google.com/store/apps/details?id=com.dts.freefireth" target="_blank" class="download-btn">
+      ▶ Google Play Store
+    </a>
+    <br/>
+    <a href="https://apps.apple.com/app/garena-free-fire/id1300146617" target="_blank" class="download-btn" style="background:linear-gradient(135deg,#555,#888);color:#fff;margin-top:10px;">
+      🍎 Apple App Store
+    </a>
+
+    <div class="warning-box">
+      <div class="warning-title"><span>⚠️</span> ZARURI WARNING — DHYAN SE PADHO!</div>
+      <ul>
+        <li>Download ke baad <strong>wapas is page pe aao</strong> — tips dobara padh sakte ho kabhi bhi.</li>
+        <li>Sirf <strong>official Google Play / App Store</strong> se download karo — kisi aur site se nahi.</li>
+        <li>Download complete hone ke baad game open karo aur in tips ko apply karo immediately.</li>
+        <li>Apne squad ke saath yeh page share karo — sath mein Booyah milega! 🏆</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<script>
+const done=[false,false,false,false,false];
+function openAd(i){
+  setTimeout(()=>markDone(i),12000);
+}
+function markDone(i){
+  if(done[i])return;
+  done[i]=true;
+  document.getElementById('mc'+i).textContent='✓';
+  document.getElementById('mc'+i).classList.replace('pending','done');
+  document.getElementById('ml'+i).classList.add('done-text');
+  const a=document.getElementById('ma'+i);
+  a.textContent='Done ✓';a.classList.add('done-act');
+  const count=done.filter(Boolean).length;
+  document.getElementById('cFill').style.width=(count/5*100)+'%';
+  document.getElementById('cText').textContent=count+' / 5 tasks complete';
+  for(let j=0;j<5;j++){
+    const d=document.getElementById('sdot-'+j);
+    if(done[j]){d.classList.add('done');d.classList.remove('active');}
+    else if(j===count){d.classList.add('active');}
+  }
+  if(count===5){
+    const btn=document.getElementById('unlockBtn');
+    btn.disabled=false;
+    btn.textContent='🏆 TIPS UNLOCK KARO!';
+    document.getElementById('sdot-5').classList.add('active');
+  }
+}
+function unlockTips(){
+  document.getElementById('sec-tasks').classList.remove('active');
+  document.getElementById('sec-tips').classList.add('active');
+  document.getElementById('sdot-5').classList.add('done');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
